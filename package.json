@@ -1,0 +1,23 @@
+{
+  "name": "unified-comms-platform",
+  "private": true,
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "type-check": "turbo run type-check",
+    "test": "turbo run test",
+    "db:migrate": "pnpm --filter @platform/database migrate",
+    "db:seed": "pnpm --filter @platform/database seed"
+  },
+  "devDependencies": {
+    "prettier": "^3.3.0",
+    "turbo": "^2.3.0",
+    "typescript": "5.9.3"
+  },
+  "packageManager": "pnpm@9.12.0"
+}

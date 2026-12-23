@@ -1,0 +1,43 @@
+{
+  "expo": {
+    "name": "Nexus",
+    "slug": "nexus-comms",
+    "scheme": "nexus",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#4661F0"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.nexus.comms",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Nexus uses your camera for video calls and sending photos.",
+        "NSMicrophoneUsageDescription": "Nexus uses your microphone for voice and video calls.",
+        "NSContactsUsageDescription": "Nexus can match your contacts to help you find people to message.",
+        "NSFaceIDUsageDescription": "Use Face ID to unlock Nexus."
+      }
+    },
+    "android": {
+      "package": "com.nexus.comms",
+      "permissions": ["CAMERA", "RECORD_AUDIO", "READ_CONTACTS", "USE_BIOMETRIC", "USE_FINGERPRINT"],
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [{ "scheme": "https", "host": "nexus.app" }],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ]
+    },
+    "plugins": ["expo-router", "expo-secure-store"],
+    "extra": {
+      "router": { "origin": false }
+    }
+  }
+}

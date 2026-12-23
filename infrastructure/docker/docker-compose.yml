@@ -1,0 +1,79 @@
+# Local development stack. Supabase itself is NOT run here — use a cloud
+# Supabase project (see .env.example) or `supabase start` from the Supabase
+# CLI separately. This compose file covers the pieces that are
+# self-hosted regardless of environment: cache/queue, media, and NAT
+# traversal, plus the Node apps for a one-command local boot.
+name: nexus-platform
+
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  api:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/api.Dockerfile
+    env_file: ../../.env
+    environment:
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "4000:4000"
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/worker.Dockerfile
+    env_file: ../../.env
+    environment:
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/web.Dockerfile
+    env_file: ../../.env
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+  # Enabled starting Phase 4 (voice/video calling). Uncomment once
+  # LIVEKIT_API_KEY/SECRET are set, or point LIVEKIT_URL at LiveKit Cloud
+  # instead and remove this service.
+  # livekit:
+  #   image: livekit/livekit-server:latest
+  #   command: --config /etc/livekit.yaml
+  #   volumes:
+  #     - ../livekit/livekit.yaml:/etc/livekit.yaml
+  #   ports:
+  #     - "7880:7880"
+  #     - "7881:7881"
+  #     - "50000-50100:50000-50100/udp"
+
+  # Enabled starting Phase 4. Self-hosted STUN/TURN for WebRTC NAT
+  # traversal; swap for a managed TURN provider by changing TURN_URL
+  # instead if preferred.
+  # coturn:
+  #   image: coturn/coturn:latest
+  #   command: -c /etc/coturn/turnserver.conf
+  #   volumes:
+  #     - ../turn/turnserver.conf:/etc/coturn/turnserver.conf
+  #   network_mode: host
+
+volumes:
+  redis_data:

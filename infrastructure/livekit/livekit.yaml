@@ -1,0 +1,19 @@
+# Self-hosted LiveKit config (used from Phase 4 onward). For production,
+# prefer LiveKit Cloud or a region-local deployment near your users (see
+# PERFORMANCE.md, section L).
+port: 7880
+rtc:
+  tcp_port: 7881
+  port_range_start: 50000
+  port_range_end: 50100
+  use_external_ip: true
+
+# Set via LIVEKIT_API_KEY / LIVEKIT_API_SECRET in .env; do not commit real
+# values here.
+keys:
+  REPLACE_WITH_API_KEY: REPLACE_WITH_API_SECRET
+
+room:
+  auto_create: false
+  empty_timeout: 300
+  max_participants: 100

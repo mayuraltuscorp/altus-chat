@@ -1,0 +1,55 @@
+services:
+  - type: web
+    name: unified-comms-api
+    runtime: node
+    plan: free
+    buildCommand: corepack enable && corepack prepare pnpm@9.12.0 --activate && pnpm install --frozen-lockfile && pnpm --filter @platform/database build && pnpm --filter @platform/api build
+    startCommand: pnpm --filter @platform/api start
+    envVars:
+      - key: NODE_VERSION
+        value: 20.18.0
+      - key: API_PORT
+        value: 4000
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_JWT_SECRET
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: LIVEKIT_URL
+        sync: false
+      - key: LIVEKIT_API_KEY
+        sync: false
+      - key: LIVEKIT_API_SECRET
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: unified-comms-redis
+          property: connectionString
+
+  - type: worker
+    name: unified-comms-worker
+    runtime: node
+    plan: free
+    buildCommand: corepack enable && corepack prepare pnpm@9.12.0 --activate && pnpm install --frozen-lockfile && pnpm --filter @platform/database build && pnpm --filter @platform/worker build
+    startCommand: pnpm --filter @platform/worker start
+    envVars:
+      - key: NODE_VERSION
+        value: 20.18.0
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: unified-comms-redis
+          property: connectionString
+
+  - type: redis
+    name: unified-comms-redis
+    plan: free
+    ipAllowList: []
