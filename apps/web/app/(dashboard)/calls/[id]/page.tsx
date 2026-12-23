@@ -38,7 +38,7 @@ export default function CallRoomPage({ params }: { params: Promise<{ id: string 
       <div className="flex h-full flex-col items-center justify-center gap-4 p-8 text-center">
         <p className="max-w-md text-sm text-current/60">
           Ringing/accept/decline/end all work over the realtime connection, but this environment has no LiveKit
-          server configured, so audio/video can't actually transmit yet. Set LIVEKIT_URL, LIVEKIT_API_KEY and
+          server configured, so audio/video can&apos;t actually transmit yet. Set LIVEKIT_URL, LIVEKIT_API_KEY and
           LIVEKIT_API_SECRET and this screen will connect automatically.
         </p>
         <Button variant="destructive" onClick={hangUp}>

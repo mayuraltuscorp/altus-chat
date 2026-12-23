@@ -51,8 +51,8 @@ export default function MeetingRoomPage({ params }: { params: Promise<{ code: st
       <div className="flex h-full flex-col items-center justify-center gap-4 p-8 text-center">
         <p className="text-lg font-medium">{data.meeting.title}</p>
         <p className="max-w-md text-sm text-current/60">
-          You're in the meeting (host/participant state is tracked for real), but this environment has no LiveKit
-          server configured yet, so video can't transmit. Set LIVEKIT_URL, LIVEKIT_API_KEY and LIVEKIT_API_SECRET
+          You&apos;re in the meeting (host/participant state is tracked for real), but this environment has no LiveKit
+          server configured yet, so video can&apos;t transmit. Set LIVEKIT_URL, LIVEKIT_API_KEY and LIVEKIT_API_SECRET
           and this screen connects automatically.
         </p>
         <Button variant="secondary" onClick={leave}>
