@@ -1,4 +1,4 @@
-# Nexus — Unified Communications Platform
+# Altus Chat — Unified Communications Platform
 
 A WhatsApp/Meet/Teams/Calendar-inspired communications platform: messaging, voice/video calling, meetings and calendar, sharing one Supabase-backed database and NestJS API across Web (Next.js), Android and iOS (Expo/React Native).
 

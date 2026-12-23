@@ -4,8 +4,8 @@ import { Providers } from "./providers";
 
 export const metadata: Metadata = {
   title: {
-    default: "Nexus — Unified Communications",
-    template: "%s · Nexus",
+    default: "Altus Chat — Unified Communications",
+    template: "%s · Altus Chat",
   },
   description: "Messaging, calls, meetings and calendar in one place.",
 };

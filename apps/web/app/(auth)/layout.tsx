@@ -4,7 +4,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <div className="w-full max-w-sm">
         <div className="mb-8 flex items-center gap-2">
           <div className="h-8 w-8 rounded-xl bg-brand-600" />
-          <span className="text-lg font-semibold">Nexus</span>
+          <span className="text-lg font-semibold">Altus Chat</span>
         </div>
         {children}
       </div>

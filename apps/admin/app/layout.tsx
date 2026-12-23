@@ -1,6 +1,6 @@
 import "./globals.css";
 
-export const metadata = { title: "Nexus Admin" };
+export const metadata = { title: "Altus Chat Admin" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

@@ -7,7 +7,7 @@ export default function LoginPage() {
   return (
     <div>
       <h1 className="text-2xl font-semibold">Welcome back</h1>
-      <p className="mt-1 text-sm text-current/60">Sign in to continue to Nexus.</p>
+      <p className="mt-1 text-sm text-current/60">Sign in to continue to Altus Chat.</p>
 
       <LoginForm />
 

@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "Nexus",
-    "slug": "nexus-comms",
-    "scheme": "nexus",
+    "name": "Altus Chat",
+    "slug": "altus-chat",
+    "scheme": "altuschat",
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -15,22 +15,22 @@
     "assetBundlePatterns": ["**/*"],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.nexus.comms",
+      "bundleIdentifier": "com.altuscorp.altuschat",
       "infoPlist": {
-        "NSCameraUsageDescription": "Nexus uses your camera for video calls and sending photos.",
-        "NSMicrophoneUsageDescription": "Nexus uses your microphone for voice and video calls.",
-        "NSContactsUsageDescription": "Nexus can match your contacts to help you find people to message.",
-        "NSFaceIDUsageDescription": "Use Face ID to unlock Nexus."
+        "NSCameraUsageDescription": "Altus Chat uses your camera for video calls and sending photos.",
+        "NSMicrophoneUsageDescription": "Altus Chat uses your microphone for voice and video calls.",
+        "NSContactsUsageDescription": "Altus Chat can match your contacts to help you find people to message.",
+        "NSFaceIDUsageDescription": "Use Face ID to unlock Altus Chat."
       }
     },
     "android": {
-      "package": "com.nexus.comms",
+      "package": "com.altuscorp.altuschat",
       "permissions": ["CAMERA", "RECORD_AUDIO", "READ_CONTACTS", "USE_BIOMETRIC", "USE_FINGERPRINT"],
       "intentFilters": [
         {
           "action": "VIEW",
           "autoVerify": true,
-          "data": [{ "scheme": "https", "host": "nexus.app" }],
+          "data": [{ "scheme": "https", "host": "altuschat.app" }],
           "category": ["BROWSABLE", "DEFAULT"]
         }
       ]

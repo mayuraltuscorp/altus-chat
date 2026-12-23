@@ -42,7 +42,7 @@ export function Sidebar({ user }: { user: { email: string; displayName: string; 
     <aside className="flex w-64 shrink-0 flex-col border-r border-black/5 bg-neutral-50 dark:border-white/10 dark:bg-surface-dark">
       <div className="flex items-center gap-2 px-5 py-5">
         <div className="h-8 w-8 rounded-xl bg-brand-600" />
-        <span className="text-lg font-semibold">Nexus</span>
+        <span className="text-lg font-semibold">Altus Chat</span>
       </div>
 
       <nav className="flex-1 space-y-1 px-3">
