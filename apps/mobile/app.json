@@ -40,7 +40,9 @@
         }
       ]
     },
-    "plugins": ["expo-router", "expo-secure-store", "expo-notifications"],
+    "plugins": ["expo-router", "expo-secure-store", "expo-notifications", "expo-updates"],
+    "runtimeVersion": { "policy": "appVersion" },
+    "updates": { "fallbackToCacheTimeout": 0 },
     "extra": {
       "router": { "origin": false }
     }
