@@ -14,18 +14,31 @@ interface ContactRow {
   contact: { username: string; profiles: { display_name: string; avatar_url: string | null } | null } | null;
 }
 
+interface DirectoryRow {
+  id: string;
+  username: string;
+  profiles: { display_name: string; avatar_url: string | null } | null;
+  isContact: boolean;
+}
+
 export default function ContactsPage() {
   const { session, loading: sessionLoading } = useSession();
   const router = useRouter();
   const [contacts, setContacts] = useState<ContactRow[] | null>(null);
+  const [directory, setDirectory] = useState<DirectoryRow[] | null>(null);
   const [username, setUsername] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+  const [pendingUserId, setPendingUserId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     if (!session) return;
-    const data = await apiFetch<ContactRow[]>("/contacts", session.accessToken);
-    setContacts(data);
+    const [contactsData, directoryData] = await Promise.all([
+      apiFetch<ContactRow[]>("/contacts", session.accessToken),
+      apiFetch<DirectoryRow[]>("/contacts/directory", session.accessToken),
+    ]);
+    setContacts(contactsData);
+    setDirectory(directoryData);
   }, [session]);
 
   useEffect(() => {
@@ -50,6 +63,23 @@ export default function ContactsPage() {
     }
   }
 
+  async function handleAddFromDirectory(targetUsername: string) {
+    setError(null);
+    if (!session) return;
+    setPendingUserId(targetUsername);
+    try {
+      await apiFetch("/contacts", session.accessToken, {
+        method: "POST",
+        body: JSON.stringify({ username: targetUsername }),
+      });
+      await load();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Could not add contact");
+    } finally {
+      setPendingUserId(null);
+    }
+  }
+
   async function handleRemove(contactId: string) {
     if (!session) return;
     await apiFetch(`/contacts/${contactId}`, session.accessToken, { method: "DELETE" });
@@ -65,7 +95,7 @@ export default function ContactsPage() {
     router.push(`/chats/${conversationId}`);
   }
 
-  if (sessionLoading || contacts === null) {
+  if (sessionLoading || contacts === null || directory === null) {
     return <div className="p-8 text-sm text-current/50">Loading…</div>;
   }
 
@@ -120,6 +150,37 @@ export default function ContactsPage() {
                   <UserX size={16} />
                 </Button>
               </div>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      <h2 className="mt-10 text-lg font-semibold">All users</h2>
+      {directory.length === 0 ? (
+        <p className="mt-2 text-sm text-current/50">No other users in the system yet.</p>
+      ) : (
+        <div className="mt-4 grid gap-3">
+          {directory.map((u) => (
+            <Card key={u.id} className="flex items-center justify-between p-4">
+              <div>
+                <p className="font-medium">{u.profiles?.display_name ?? u.username}</p>
+                <p className="text-xs text-current/50">@{u.username}</p>
+              </div>
+              {u.isContact ? (
+                <Button size="icon" variant="secondary" onClick={() => handleMessage(u.id)} aria-label="Message">
+                  <MessageCircle size={16} />
+                </Button>
+              ) : (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  disabled={pendingUserId === u.username}
+                  onClick={() => handleAddFromDirectory(u.username)}
+                >
+                  <UserPlus size={16} />
+                  Add
+                </Button>
+              )}
             </Card>
           ))}
         </div>

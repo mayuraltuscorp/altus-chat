@@ -18,6 +18,11 @@ export class ContactsController {
     return this.contacts.list(user.id);
   }
 
+  @Get("directory")
+  directory(@CurrentUser() user: AuthenticatedUser) {
+    return this.contacts.directory(user.id);
+  }
+
   @Post()
   add(@CurrentUser() user: AuthenticatedUser, @Body() dto: AddContactDto) {
     return this.contacts.addByUsername(user.id, dto.username, dto.nickname);

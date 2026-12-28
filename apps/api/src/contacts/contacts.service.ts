@@ -16,6 +16,23 @@ export class ContactsService {
     return data;
   }
 
+  async directory(userId: string) {
+    const [{ data: users, error: usersError }, { data: contacts, error: contactsError }] = await Promise.all([
+      this.supabase
+        .from("users")
+        .select("id, username, profiles(display_name, avatar_url, presence, last_seen_at)")
+        .is("deleted_at", null)
+        .neq("id", userId)
+        .order("username"),
+      this.supabase.from("contacts").select("contact_id").eq("owner_id", userId),
+    ]);
+    if (usersError) throw usersError;
+    if (contactsError) throw contactsError;
+
+    const contactIds = new Set((contacts ?? []).map((c) => c.contact_id));
+    return (users ?? []).map((u) => ({ ...u, isContact: contactIds.has(u.id) }));
+  }
+
   async addByUsername(userId: string, username: string, nickname?: string) {
     const { data: target, error: lookupError } = await this.supabase
       .from("users")
