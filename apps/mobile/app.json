@@ -35,16 +35,40 @@
         {
           "action": "VIEW",
           "autoVerify": true,
-          "data": [{ "scheme": "https", "host": "altuschat.app" }],
-          "category": ["BROWSABLE", "DEFAULT"]
+          "data": [
+            {
+              "scheme": "https",
+              "host": "altuschat.app"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
         }
       ]
     },
-    "plugins": ["expo-router", "expo-secure-store", "expo-notifications", "expo-updates"],
-    "runtimeVersion": { "policy": "appVersion" },
-    "updates": { "fallbackToCacheTimeout": 0 },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-notifications",
+      "expo-updates"
+    ],
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "fallbackToCacheTimeout": 0,
+      "url": "https://u.expo.dev/962c3b23-1c0f-4cc2-b15d-acd97c628ed1"
+    },
     "extra": {
-      "router": { "origin": false }
-    }
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "962c3b23-1c0f-4cc2-b15d-acd97c628ed1"
+      }
+    },
+    "owner": "mayurgaikwad"
   }
 }
