@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Phone, PhoneOff, Video } from "lucide-react";
 import { useSession } from "@/lib/use-session";
 import { apiFetch } from "@/lib/api-client";
 import { getRealtimeSocket } from "@platform/realtime";
 import { Button } from "@platform/ui";
+import { startRingtone } from "@/lib/sound";
+import { ensureNotificationPermission, showBrowserNotification } from "@/lib/browser-notify";
 
 interface IncomingCall {
   callId: string;
@@ -21,14 +23,31 @@ export function IncomingCallListener() {
   const { session } = useSession();
   const router = useRouter();
   const [incoming, setIncoming] = useState<IncomingCall | null>(null);
+  const stopRingtoneRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    ensureNotificationPermission();
+  }, []);
 
   useEffect(() => {
     if (!session) return;
     const socket = getRealtimeSocket(process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000", session.accessToken);
-    const onIncoming = (payload: IncomingCall) => setIncoming(payload);
+    const onIncoming = (payload: IncomingCall) => {
+      setIncoming(payload);
+      stopRingtoneRef.current?.();
+      stopRingtoneRef.current = startRingtone();
+      showBrowserNotification(payload.type === "video" ? "Incoming video call" : "Incoming voice call", {
+        body: "Tap to open Altus Chat",
+        requireInteraction: true,
+        tag: `call-${payload.callId}`,
+      });
+      if (navigator.vibrate) navigator.vibrate([400, 200, 400, 200, 400]);
+    };
     const onUpdate = (payload: { callId: string; status: string }) => {
       if (incoming && payload.callId === incoming.callId && payload.status !== "ringing") {
         setIncoming(null);
+        stopRingtoneRef.current?.();
+        stopRingtoneRef.current = null;
       }
     };
     socket.on("call:incoming", onIncoming);
@@ -44,11 +63,15 @@ export function IncomingCallListener() {
   async function accept() {
     if (!session || !incoming) return;
     setIncoming(null);
+    stopRingtoneRef.current?.();
+    stopRingtoneRef.current = null;
     router.push(`/calls/${incoming.callId}`);
   }
 
   async function decline() {
     if (!session || !incoming) return;
+    stopRingtoneRef.current?.();
+    stopRingtoneRef.current = null;
     await apiFetch(`/calls/${incoming.callId}/decline`, session.accessToken, { method: "POST" });
     setIncoming(null);
   }

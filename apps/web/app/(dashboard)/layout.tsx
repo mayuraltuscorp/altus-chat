@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { Sidebar } from "./sidebar";
 import { IncomingCallListener } from "./incoming-call-listener";
+import { MessageNotifier } from "./message-notifier";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const supabase = await getSupabaseServerClient();
@@ -34,6 +35,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       />
       <main className="flex-1 overflow-y-auto">{children}</main>
       <IncomingCallListener />
+      <MessageNotifier />
     </div>
   );
 }

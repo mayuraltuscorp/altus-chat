@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
 import { useSession } from "@/lib/use-session";
 import { apiFetch } from "@/lib/api-client";
 import { getRealtimeSocket } from "@/lib/realtime";
+import { startRingtone } from "@/lib/notify";
 
 interface IncomingCall {
   callId: string;
@@ -19,19 +20,32 @@ export function IncomingCallListener() {
   const { session } = useSession();
   const router = useRouter();
   const [incoming, setIncoming] = useState<IncomingCall | null>(null);
+  const stopRingtoneRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     if (!session) return;
     const socket = getRealtimeSocket(API_BASE_URL, session.accessToken);
-    const onIncoming = (payload: IncomingCall) => setIncoming(payload);
+    const onIncoming = (payload: IncomingCall) => {
+      setIncoming(payload);
+      stopRingtoneRef.current?.();
+      stopRingtoneRef.current = startRingtone(payload.type === "video" ? "Incoming video call" : "Incoming voice call");
+    };
     const onUpdate = (payload: { callId: string; status: string }) => {
-      setIncoming((prev) => (prev && payload.callId === prev.callId && payload.status !== "ringing" ? null : prev));
+      setIncoming((prev) => {
+        if (prev && payload.callId === prev.callId && payload.status !== "ringing") {
+          stopRingtoneRef.current?.();
+          stopRingtoneRef.current = null;
+          return null;
+        }
+        return prev;
+      });
     };
     socket.on("call:incoming", onIncoming);
     socket.on("call:update", onUpdate);
     return () => {
       socket.off("call:incoming", onIncoming);
       socket.off("call:update", onUpdate);
+      stopRingtoneRef.current?.();
     };
   }, [session]);
 
@@ -41,11 +55,15 @@ export function IncomingCallListener() {
     if (!incoming) return;
     const callId = incoming.callId;
     setIncoming(null);
+    stopRingtoneRef.current?.();
+    stopRingtoneRef.current = null;
     router.push(`/call/${callId}`);
   }
 
   async function decline() {
     if (!session || !incoming) return;
+    stopRingtoneRef.current?.();
+    stopRingtoneRef.current = null;
     await apiFetch(`/calls/${incoming.callId}/decline`, session.accessToken, { method: "POST" }).catch(() => {});
     setIncoming(null);
   }

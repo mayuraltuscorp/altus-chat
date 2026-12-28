@@ -4,12 +4,18 @@ import { Slot, useRouter, useSegments } from "expo-router";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import { IncomingCallListener } from "@/components/incoming-call-listener";
+import { MessageNotifier } from "@/components/message-notifier";
+import { configureNotifications } from "@/lib/notify";
 
 export default function RootLayout() {
   const [session, setSession] = useState<Session | null>(null);
   const [loaded, setLoaded] = useState(false);
   const segments = useSegments();
   const router = useRouter();
+
+  useEffect(() => {
+    configureNotifications().catch(() => {});
+  }, []);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -39,6 +45,7 @@ export default function RootLayout() {
     <View style={{ flex: 1 }}>
       <Slot />
       {session && <IncomingCallListener />}
+      {session && <MessageNotifier />}
     </View>
   );
 }
