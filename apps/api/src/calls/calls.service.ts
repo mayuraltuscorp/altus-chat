@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { AccessToken } from "livekit-server-sdk";
 import { SUPABASE_CLIENT } from "../supabase/supabase.module";
 import { RealtimeGateway } from "../realtime/realtime.gateway";
+import { PushNotificationsService } from "../devices/push-notifications.service";
 
 /** Real audio/video transport requires a LiveKit server + API key/secret,
  * which this environment was never given — see PROJECT_STATUS.md. Every
@@ -27,7 +28,8 @@ async function mintLiveKitToken(roomName: string, userId: string, identityName: 
 export class CallsService {
   constructor(
     @Inject(SUPABASE_CLIENT) private readonly supabase: SupabaseClient,
-    private readonly realtime: RealtimeGateway
+    private readonly realtime: RealtimeGateway,
+    private readonly push: PushNotificationsService
   ) {}
 
   async initiate(callerId: string, conversationId: string, type: "voice" | "video") {
@@ -50,10 +52,15 @@ export class CallsService {
       .from("call_participants")
       .insert(participantIds.map((userId) => ({ call_id: call.id, user_id: userId, joined_at: userId === callerId ? new Date().toISOString() : null })));
 
-    this.realtime.notifyIncomingCall(
-      participantIds.filter((id) => id !== callerId),
-      { callId: call.id, conversationId, type, initiatorId: callerId }
-    );
+    const recipientIds = participantIds.filter((id) => id !== callerId);
+    this.realtime.notifyIncomingCall(recipientIds, { callId: call.id, conversationId, type, initiatorId: callerId });
+    this.push
+      .notifyUsers(recipientIds, {
+        title: type === "video" ? "Incoming video call" : "Incoming voice call",
+        body: "Tap to answer",
+        data: { callId: call.id, type: "call" },
+      })
+      .catch(() => {});
 
     return { ...call, livekitAvailable: livekitConfigured() };
   }

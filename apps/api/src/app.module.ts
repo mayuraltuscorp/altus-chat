@@ -16,6 +16,7 @@ import { AdminModule } from "./admin/admin.module";
 import { CallsModule } from "./calls/calls.module";
 import { MeetingsModule } from "./meetings/meetings.module";
 import { LabelsModule } from "./labels/labels.module";
+import { DevicesModule } from "./devices/devices.module";
 
 @Module({
   imports: [
@@ -35,6 +36,7 @@ import { LabelsModule } from "./labels/labels.module";
     CallsModule,
     MeetingsModule,
     LabelsModule,
+    DevicesModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

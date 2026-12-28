@@ -108,6 +108,13 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
     this.server.to(roomFor(conversationId)).emit("message:read", { conversationId, userId, upToMessageId });
   }
 
+  /** True if the user has a live socket right now — used to skip sending a
+   * push notification to someone who'd just get an in-app toast instead. */
+  async isUserConnected(userId: string): Promise<boolean> {
+    const sockets = await this.server.in(userRoomFor(userId)).fetchSockets();
+    return sockets.length > 0;
+  }
+
   /** Lets a newly-created conversation's members start receiving events
    * immediately, without waiting for their next reconnect. */
   async joinConversation(userId: string, conversationId: string) {

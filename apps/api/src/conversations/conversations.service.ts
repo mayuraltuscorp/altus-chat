@@ -2,6 +2,7 @@ import { ForbiddenException, Inject, Injectable, NotFoundException } from "@nest
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { SUPABASE_CLIENT } from "../supabase/supabase.module";
 import { RealtimeGateway } from "../realtime/realtime.gateway";
+import { PushNotificationsService } from "../devices/push-notifications.service";
 
 const MESSAGE_PAGE_SIZE = 30;
 
@@ -9,7 +10,8 @@ const MESSAGE_PAGE_SIZE = 30;
 export class ConversationsService {
   constructor(
     @Inject(SUPABASE_CLIENT) private readonly supabase: SupabaseClient,
-    private readonly realtime: RealtimeGateway
+    private readonly realtime: RealtimeGateway,
+    private readonly push: PushNotificationsService
   ) {}
 
   async listForUser(userId: string) {
@@ -163,7 +165,24 @@ export class ConversationsService {
 
     const payload = { ...data, attachments };
     this.realtime.broadcastNewMessage(conversationId, payload);
+    this.pushNewMessage(conversationId, senderId, input.body).catch(() => {});
     return payload;
+  }
+
+  private async pushNewMessage(conversationId: string, senderId: string, body: string) {
+    const [{ data: members }, { data: sender }] = await Promise.all([
+      this.supabase.from("conversation_members").select("user_id").eq("conversation_id", conversationId),
+      this.supabase.from("users").select("username, profiles(display_name)").eq("id", senderId).single(),
+    ]);
+    const recipientIds = (members ?? []).map((m) => m.user_id).filter((id) => id !== senderId);
+    if (recipientIds.length === 0) return;
+
+    const senderName = (sender?.profiles as { display_name?: string } | null)?.display_name ?? sender?.username ?? "Someone";
+    await this.push.notifyUsers(recipientIds, {
+      title: senderName,
+      body: body.length > 120 ? `${body.slice(0, 117)}...` : body,
+      data: { conversationId },
+    });
   }
 
   async markRead(conversationId: string, userId: string, upToMessageId: string) {

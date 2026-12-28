@@ -6,6 +6,7 @@ import { supabase } from "@/lib/supabase";
 import { IncomingCallListener } from "@/components/incoming-call-listener";
 import { MessageNotifier } from "@/components/message-notifier";
 import { configureNotifications } from "@/lib/notify";
+import { registerForPushNotifications } from "@/lib/push";
 
 export default function RootLayout() {
   const [session, setSession] = useState<Session | null>(null);
@@ -27,6 +28,11 @@ export default function RootLayout() {
     });
     return () => subscription.subscription.unsubscribe();
   }, []);
+
+  useEffect(() => {
+    if (!session) return;
+    registerForPushNotifications(session.access_token).catch(() => {});
+  }, [session]);
 
   useEffect(() => {
     if (!loaded) return;
