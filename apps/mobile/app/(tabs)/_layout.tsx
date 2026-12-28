@@ -6,11 +6,15 @@ export default function TabsLayout() {
     <Tabs screenOptions={{ tabBarActiveTintColor: "#4661F0" }}>
       <Tabs.Screen
         name="chats"
-        options={{ title: "Chats", tabBarIcon: ({ color, size }) => <Ionicons name="chatbubbles" color={color} size={size} /> }}
+        options={{
+          title: "Chats",
+          headerShown: false,
+          tabBarIcon: ({ color, size }) => <Ionicons name="chatbubbles" color={color} size={size} />,
+        }}
       />
       <Tabs.Screen
         name="contacts"
-        options={{ title: "Contacts", tabBarIcon: ({ color, size }) => <Ionicons name="people" color={color} size={size} /> }}
+        options={{ title: "Contacts", href: null }}
       />
       <Tabs.Screen
         name="calls"
@@ -18,7 +22,7 @@ export default function TabsLayout() {
       />
       <Tabs.Screen
         name="meetings"
-        options={{ title: "Meetings", tabBarIcon: ({ color, size }) => <Ionicons name="videocam" color={color} size={size} /> }}
+        options={{ title: "Meetings", href: null }}
       />
       <Tabs.Screen
         name="calendar"
@@ -26,11 +30,11 @@ export default function TabsLayout() {
       />
       <Tabs.Screen
         name="reminders"
-        options={{ title: "Reminders", tabBarIcon: ({ color, size }) => <Ionicons name="alarm" color={color} size={size} /> }}
+        options={{ title: "Reminders", href: null }}
       />
       <Tabs.Screen
         name="profile"
-        options={{ title: "Profile", tabBarIcon: ({ color, size }) => <Ionicons name="person" color={color} size={size} /> }}
+        options={{ title: "More", tabBarIcon: ({ color, size }) => <Ionicons name="menu" color={color} size={size} /> }}
       />
     </Tabs>
   );

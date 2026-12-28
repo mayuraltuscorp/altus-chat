@@ -17,6 +17,21 @@ export default function ProfileScreen() {
       <Text style={styles.title}>{email ?? "Loading…"}</Text>
 
       <View style={styles.menu}>
+        <Pressable style={styles.menuRow} onPress={() => router.push("/contacts")}>
+          <Ionicons name="people-outline" size={20} color="#111827" />
+          <Text style={styles.menuText}>Contacts</Text>
+          <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
+        </Pressable>
+        <Pressable style={styles.menuRow} onPress={() => router.push("/meetings")}>
+          <Ionicons name="videocam-outline" size={20} color="#111827" />
+          <Text style={styles.menuText}>Meetings</Text>
+          <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
+        </Pressable>
+        <Pressable style={styles.menuRow} onPress={() => router.push("/reminders")}>
+          <Ionicons name="alarm-outline" size={20} color="#111827" />
+          <Text style={styles.menuText}>Reminders</Text>
+          <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
+        </Pressable>
         <Pressable style={styles.menuRow} onPress={() => router.push("/files")}>
           <Ionicons name="folder-outline" size={20} color="#111827" />
           <Text style={styles.menuText}>Files</Text>
