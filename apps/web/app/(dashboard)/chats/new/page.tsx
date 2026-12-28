@@ -18,6 +18,7 @@ export default function NewChatPage() {
   const [contacts, setContacts] = useState<ContactRow[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
   const [groupTitle, setGroupTitle] = useState("");
+  const [mode, setMode] = useState<"group" | "channel">("group");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -45,6 +46,16 @@ export default function NewChatPage() {
     router.push(`/chats/${conversationId}`);
   }
 
+  async function createChannel() {
+    if (!session || !groupTitle.trim()) return;
+    setBusy(true);
+    const { conversationId } = await apiFetch<{ conversationId: string }>("/conversations/channel", session.accessToken, {
+      method: "POST",
+      body: JSON.stringify({ title: groupTitle, memberIds: selected }),
+    });
+    router.push(`/chats/${conversationId}`);
+  }
+
   function toggleSelected(contactId: string) {
     setSelected((prev) => (prev.includes(contactId) ? prev.filter((id) => id !== contactId) : [...prev, contactId]));
   }
@@ -52,6 +63,17 @@ export default function NewChatPage() {
   return (
     <div className="mx-auto max-w-lg p-8">
       <h1 className="text-2xl font-semibold">New chat</h1>
+
+      <div className="mt-4 flex gap-4 text-sm">
+        <label className="flex items-center gap-1.5">
+          <input type="radio" checked={mode === "group"} onChange={() => setMode("group")} />
+          Group
+        </label>
+        <label className="flex items-center gap-1.5">
+          <input type="radio" checked={mode === "channel"} onChange={() => setMode("channel")} />
+          Broadcast channel
+        </label>
+      </div>
 
       {contacts.length === 0 ? (
         <p className="mt-4 text-sm text-current/60">
@@ -68,7 +90,11 @@ export default function NewChatPage() {
                   key={c.contact_id}
                   className={`flex items-center justify-between p-3 ${isSelected ? "ring-2 ring-brand-500" : ""}`}
                 >
-                  <button className="flex-1 text-left" onClick={() => startDirect(c.contact_id)} disabled={busy}>
+                  <button
+                    className="flex-1 text-left"
+                    onClick={() => (mode === "channel" ? toggleSelected(c.contact_id) : startDirect(c.contact_id))}
+                    disabled={busy}
+                  >
                     {name}
                   </button>
                   <label className="flex items-center gap-2 text-xs text-current/50">
@@ -76,25 +102,31 @@ export default function NewChatPage() {
                       type="checkbox"
                       checked={isSelected}
                       onChange={() => toggleSelected(c.contact_id)}
-                      aria-label={`Add ${name} to group`}
+                      aria-label={`Add ${name} to ${mode}`}
                     />
-                    Group
+                    {mode === "channel" ? "Follower" : "Group"}
                   </label>
                 </Card>
               );
             })}
           </div>
 
-          {selected.length > 0 && (
+          {(mode === "channel" || selected.length > 0) && (
             <div className="mt-6 space-y-3 border-t border-black/5 pt-6 dark:border-white/10">
               <Input
-                placeholder="Group name"
+                placeholder={mode === "channel" ? "Channel name" : "Group name"}
                 value={groupTitle}
                 onChange={(e) => setGroupTitle(e.target.value)}
               />
-              <Button onClick={createGroup} disabled={busy || !groupTitle.trim()} className="w-full">
-                Create group with {selected.length} {selected.length === 1 ? "person" : "people"}
-              </Button>
+              {mode === "group" ? (
+                <Button onClick={createGroup} disabled={busy || !groupTitle.trim()} className="w-full">
+                  Create group with {selected.length} {selected.length === 1 ? "person" : "people"}
+                </Button>
+              ) : (
+                <Button onClick={createChannel} disabled={busy || !groupTitle.trim()} className="w-full">
+                  Create channel{selected.length > 0 ? ` with ${selected.length} followers` : ""}
+                </Button>
+              )}
             </div>
           )}
         </>

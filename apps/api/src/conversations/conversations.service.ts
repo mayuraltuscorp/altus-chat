@@ -19,7 +19,7 @@ export class ConversationsService {
         `conversation:conversation_id(
           id, type, title, avatar_url, last_message_at,
           members:conversation_members(user_id, users:user_id(username, profiles(display_name, avatar_url, presence)))
-        ), muted_until, archived_at, last_read_message_id`
+        ), role, muted_until, archived_at, last_read_message_id, label_ids`
       )
       .eq("user_id", userId)
       .order("last_message_at", { ascending: false, nullsFirst: false, referencedTable: "conversation" });
@@ -51,15 +51,42 @@ export class ConversationsService {
     return { conversationId: data };
   }
 
+  async createChannel(callerId: string, title: string, memberIds: string[]) {
+    const { data, error } = await this.supabase.rpc("create_channel_conversation", {
+      p_caller: callerId,
+      p_title: title,
+      p_member_ids: memberIds,
+    });
+    if (error) throw error;
+    for (const memberId of [callerId, ...memberIds]) {
+      await this.realtime.joinConversation(memberId, data);
+    }
+    return { conversationId: data };
+  }
+
   private async assertMember(conversationId: string, userId: string) {
     const { data, error } = await this.supabase
       .from("conversation_members")
-      .select("user_id")
+      .select("user_id, role")
       .eq("conversation_id", conversationId)
       .eq("user_id", userId)
       .maybeSingle();
     if (error) throw error;
     if (!data) throw new ForbiddenException("Not a member of this conversation");
+    return data;
+  }
+
+  private async assertCanPost(conversationId: string, userId: string) {
+    const membership = await this.assertMember(conversationId, userId);
+    const { data: conversation, error } = await this.supabase
+      .from("conversations")
+      .select("type")
+      .eq("id", conversationId)
+      .single();
+    if (error) throw error;
+    if (conversation.type === "channel" && !["owner", "admin"].includes(membership.role)) {
+      throw new ForbiddenException("Only channel admins can post here");
+    }
   }
 
   async listMessages(conversationId: string, userId: string, cursor?: string) {
@@ -93,7 +120,7 @@ export class ConversationsService {
     senderId: string,
     input: { body: string; type?: string; replyToId?: string; idempotencyKey: string; attachmentFileIds?: string[] }
   ) {
-    await this.assertMember(conversationId, senderId);
+    await this.assertCanPost(conversationId, senderId);
 
     const { data, error } = await this.supabase
       .from("messages")

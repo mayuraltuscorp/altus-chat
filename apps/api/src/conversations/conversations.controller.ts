@@ -6,6 +6,7 @@ import type { AuthenticatedUser } from "../auth/supabase-jwt.guard";
 import { ConversationsService } from "./conversations.service";
 import { CreateDirectConversationDto } from "./dto/create-direct.dto";
 import { CreateGroupConversationDto } from "./dto/create-group.dto";
+import { CreateChannelConversationDto } from "./dto/create-channel.dto";
 import { SendMessageDto } from "./dto/send-message.dto";
 import { MarkReadDto } from "./dto/mark-read.dto";
 
@@ -29,6 +30,11 @@ export class ConversationsController {
   @Post("group")
   createGroup(@CurrentUser() user: AuthenticatedUser, @Body() dto: CreateGroupConversationDto) {
     return this.conversations.createGroup(user.id, dto.title, dto.memberIds);
+  }
+
+  @Post("channel")
+  createChannel(@CurrentUser() user: AuthenticatedUser, @Body() dto: CreateChannelConversationDto) {
+    return this.conversations.createChannel(user.id, dto.title, dto.memberIds ?? []);
   }
 
   @Get(":id")

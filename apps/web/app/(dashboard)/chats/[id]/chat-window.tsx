@@ -28,9 +28,13 @@ interface Message {
 
 interface ConversationDetail {
   id: string;
-  type: "direct" | "group";
+  type: "direct" | "group" | "channel";
   title: string | null;
-  members: { user_id: string; users: { username: string; profiles: { display_name: string; presence: string } | null } | null }[];
+  members: {
+    user_id: string;
+    role: "owner" | "admin" | "member";
+    users: { username: string; profiles: { display_name: string; presence: string } | null } | null;
+  }[];
 }
 
 export function ChatWindow({ conversationId }: { conversationId: string }) {
@@ -217,6 +221,8 @@ export function ChatWindow({ conversationId }: { conversationId: string }) {
 
   const otherMembers = conversation.members.filter((m) => m.user_id !== session?.userId);
   const title = conversation.title ?? otherMembers[0]?.users?.profiles?.display_name ?? "Conversation";
+  const myRole = conversation.members.find((m) => m.user_id === session?.userId)?.role;
+  const canPost = conversation.type !== "channel" || myRole === "owner" || myRole === "admin";
 
   return (
     <div className="flex h-full flex-col">
@@ -225,7 +231,14 @@ export function ChatWindow({ conversationId }: { conversationId: string }) {
           {title.slice(0, 1).toUpperCase()}
         </div>
         <div className="flex-1">
-          <p className="font-medium">{title}</p>
+          <p className="font-medium">
+            {title}
+            {conversation.type === "channel" && (
+              <span className="ml-2 rounded-full bg-black/5 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-current/50 dark:bg-white/10">
+                Channel
+              </span>
+            )}
+          </p>
           {typingUsers.size > 0 && <p className="text-xs text-brand-600">typing…</p>}
         </div>
         <Button size="icon" variant="ghost" onClick={() => startCall("voice")} aria-label="Voice call">
@@ -271,29 +284,35 @@ export function ChatWindow({ conversationId }: { conversationId: string }) {
         <div ref={bottomRef} />
       </div>
 
-      <div className="flex items-center gap-2 border-t border-black/5 p-4 dark:border-white/10">
-        <input ref={fileInputRef} type="file" className="hidden" onChange={handleFilePick} />
-        <Button size="icon" variant="ghost" disabled={uploading} onClick={() => fileInputRef.current?.click()} aria-label="Attach file">
-          <Paperclip size={16} />
-        </Button>
-        <Input
-          value={draft}
-          onChange={(e) => {
-            setDraft(e.target.value);
-            handleTyping();
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
-              e.preventDefault();
-              handleSend();
-            }
-          }}
-          placeholder="Type a message…"
-        />
-        <Button size="icon" onClick={handleSend} aria-label="Send">
-          <Send size={16} />
-        </Button>
-      </div>
+      {canPost ? (
+        <div className="flex items-center gap-2 border-t border-black/5 p-4 dark:border-white/10">
+          <input ref={fileInputRef} type="file" className="hidden" onChange={handleFilePick} />
+          <Button size="icon" variant="ghost" disabled={uploading} onClick={() => fileInputRef.current?.click()} aria-label="Attach file">
+            <Paperclip size={16} />
+          </Button>
+          <Input
+            value={draft}
+            onChange={(e) => {
+              setDraft(e.target.value);
+              handleTyping();
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                handleSend();
+              }
+            }}
+            placeholder="Type a message…"
+          />
+          <Button size="icon" onClick={handleSend} aria-label="Send">
+            <Send size={16} />
+          </Button>
+        </div>
+      ) : (
+        <div className="border-t border-black/5 p-4 text-center text-xs text-current/50 dark:border-white/10">
+          Only channel admins can post here.
+        </div>
+      )}
     </div>
   );
 }
